@@ -1,0 +1,140 @@
+# DirectDine — Restaurant Intelligence & Management Platform
+
+DirectDine is a full-stack restaurant operating system and direct ordering network built in six days as a modular monolith MVP based on the **AI Mill DirectDine PRD**.
+
+> **Status:** Day 1 (`v0.1.0-foundation`) — Project foundation, database schema, authentication, server-side RBAC, audit logging, and reusable dashboard shell.
+
+## Core Architecture
+
+DirectDine unifies two interconnected products on a single database, menu, kitchen, and accounting backbone:
+
+1. **Restaurant Operating System** — Staff auth & RBAC, menu management, floor plan & tables, dine-in/takeaway orders, KOTs, real-time KDS, POS with GST & split billing, recipe-based inventory, and financial reconciliation.
+2. **Direct Ordering Network** — Public restaurant page, digital menu, online cart & checkout entering the same kitchen queue with a transparent fixed-fee model.
+
+## Technology Stack
+
+| Layer | Technology |
+| --- | --- |
+| Frontend | React, TypeScript, Vite, Tailwind CSS, React Router, Axios, Lucide Icons |
+| Backend | Python 3.11, FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic |
+| Database | PostgreSQL 16 (production / Docker) — SQLite supported locally as a fallback when Postgres isn't installed |
+| Auth | JWT (`PyJWT`) + `bcrypt` password hashing + server-side RBAC |
+| Testing | Pytest + HTTPX (backend), Vitest + React Testing Library (frontend) |
+| Real-time | WebSockets (planned Day 3 for Kitchen Display System) |
+
+## Repository Structure
+
+```text
+DirectDine-AiMILL/
+├── frontend/               # React + TypeScript + Vite SPA
+├── backend/                # FastAPI modular monolith API
+│   ├── app/
+│   │   ├── api/v1/         # Versioned API routes
+│   │   ├── core/           # Config, DB session, JWT/bcrypt security, RBAC deps
+│   │   ├── models/         # SQLAlchemy ORM models
+│   │   ├── schemas/        # Pydantic request/response schemas
+│   │   ├── services/       # Business logic & audit service
+│   │   ├── integrations/   # Future payment/delivery adapters
+│   │   ├── ai/             # Future controlled AI ordering assistant (Day 5)
+│   │   ├── workers/        # Background tasks placeholder
+│   │   └── main.py         # FastAPI entry point
+│   ├── migrations/         # Alembic migrations
+│   └── tests/              # Pytest suite
+├── database/
+│   ├── seed/               # Idempotent seed scripts
+│   └── documentation/      # DB notes
+├── docs/                   # Architecture, schema, API docs, dev log, screenshots
+├── scripts/                # Helper scripts
+├── .github/workflows/      # CI workflow
+├── docker-compose.yml      # Local PostgreSQL 16 + backend container
+├── .env.example
+├── CHANGELOG.md
+└── README.md
+```
+
+## Quick Start (Under 30 Minutes)
+
+### 1. Clone & Configure Environment
+
+```bash
+git clone https://github.com/medhatiwarii/DirectDine-AiMILL.git
+cd DirectDine-AiMILL
+cp .env.example .env
+```
+
+> **Database choice:**
+> - **With Docker (Recommended for PostgreSQL):** run `docker compose up -d db` and set `DATABASE_URL=postgresql+psycopg2://directdine:directdine_dev_password@localhost:5432/directdine` in `.env`.
+> - **Without PostgreSQL/Docker:** leave the default `DATABASE_URL=sqlite:///./directdine.db` for immediate local development and testing. Both backends share the exact same SQLAlchemy models and Alembic migrations.
+
+### 2. Backend Setup
+
+```bash
+cd backend
+python -m venv .venv
+# Windows PowerShell:
+.\.venv\Scripts\Activate.ps1
+# macOS/Linux:
+# source .venv/bin/activate
+
+pip install -r requirements.txt
+alembic upgrade head
+python -m database.seed.seed   # Run from repo root OR set PYTHONPATH=..
+uvicorn app.main:app --reload --port 8000
+```
+
+API interactive docs: `http://localhost:8000/docs`
+Health endpoint: `http://localhost:8000/api/v1/health`
+
+### 3. Frontend Setup
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Open `http://localhost:5173`.
+
+## Demo Accounts (Seeded Locally)
+
+All demo accounts share the password **`DirectDine@123`** (for local student demonstration only — change immediately in any real environment).
+
+| Role | Email | Key Access |
+| --- | --- | --- |
+| Owner | `owner@spiceroute.in` | Full access including staff, roles, audit logs, billing, reports |
+| Manager | `manager@spiceroute.in` | Operations, menu, orders, billing, staff view, inventory, reports |
+| Cashier | `cashier@spiceroute.in` | Billing, payments, discounts, orders view |
+| Waiter | `waiter@spiceroute.in` | Tables, orders, menu view |
+| Kitchen Staff | `kitchen@spiceroute.in` | Kitchen Display System, KOTs |
+| Store Keeper | `store@spiceroute.in` | Inventory & recipes |
+| Accountant | `accountant@spiceroute.in` | Finance, settlements, audit logs, reports |
+
+## Running Tests
+
+```bash
+# Backend tests (from backend/)
+pytest -v
+
+# Frontend tests (from frontend/)
+npm test -- --run
+```
+
+## Git Branching Strategy
+
+- `main`: stable, demonstrable versions
+- `develop`: integration branch
+- `feature/*`: feature branches created from `develop` and merged via Pull Requests
+
+## Documentation
+
+- [Architecture](docs/architecture.md)
+- [Database Schema](docs/database-schema.md)
+- [API Documentation](docs/api-documentation.md)
+- [Development Log](docs/development-log.md)
+- [Changelog](CHANGELOG.md)
+
+## Known Limitations (Day 1)
+
+- Local verification ran on SQLite fallback because PostgreSQL and Docker are not yet installed on this development machine; the schema and migrations are authored for PostgreSQL compatibility.
+- Days 2–5 modules (Menu, Tables, Orders, Kitchen Display, POS Billing, Inventory, Direct Ordering, Finance, AI Assistant) are currently represented by navigation route shells awaiting implementation.
+- This is a student demonstration MVP, **not** a production-hardened deployment.
