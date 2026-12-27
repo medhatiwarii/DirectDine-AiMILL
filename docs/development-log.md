@@ -39,6 +39,15 @@
 - **Alembic + Idempotent Seed:** Applied `20261227_0001`; second seed run created 0 duplicate records.
 - **Restart Persistence Check:** Verified `health=ok`, 7 staff users, and 3 persisted audit logs across server restart.
 
+### PostgreSQL 19 Integration (Branch: `feature/postgresql-integration`)
+- Connected directly to local **PostgreSQL 19.0** (`postgresql-x64-19` on `localhost:5432`) using the **`psycopg` v3** (`3.3.11`) driver.
+- Created database `directdine_db` and applied Alembic migration `20261227_0001 (head)` cleanly via `PostgresqlImpl`.
+- Created tables verified: `alembic_version`, `restaurants`, `outlets`, `roles`, `permissions`, `role_permissions`, `users`, `audit_logs`.
+- Removed silent SQLite fallback from `config.py`, `database.py`, `alembic.ini`, `migrations/env.py`, and `database/seed/seed.py`. FastAPI now fails fast with a clear error on startup if PostgreSQL is unreachable.
+- Updated `backend/tests/conftest.py` to print the explicit test database header (`DirectDine Test Database: ...`) and support `TEST_DATABASE_URL`.
+- Verified live FastAPI CRUD write (`POST /api/v1/users`), restart persistence across full `uvicorn` restart, and cleaned up the temporary verification record afterward.
+- Protected credentials in gitignored `backend/.env`; reset `backend/.env.example` and `.env.example` to placeholders only.
+
 ### Pending Work for Day 2
 - Menu categories, items, GST tax configuration, modifiers, sold-out status, and item price history versioning.
 - Floor plan & table management.

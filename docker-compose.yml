@@ -28,7 +28,7 @@ services:
         condition: service_healthy
     environment:
       APP_ENV: development
-      DATABASE_URL: postgresql+psycopg2://${POSTGRES_USER:-directdine}:${POSTGRES_PASSWORD:-directdine_dev_password}@db:5432/${POSTGRES_DB:-directdine}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-directdine}:${POSTGRES_PASSWORD:-directdine_dev_password}@db:5432/${POSTGRES_DB:-directdine_db}
       SECRET_KEY: ${SECRET_KEY:-change-me-in-local-env}
       CORS_ORIGINS: http://localhost:5173
     ports:

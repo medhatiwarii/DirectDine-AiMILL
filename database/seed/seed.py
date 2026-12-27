@@ -15,7 +15,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 from sqlalchemy.orm import Session
 
-from app.core.database import Base, SessionLocal, engine
+from app.core.database import SessionLocal, get_safe_database_target, verify_database_connection
 from app.core.security import hash_password
 from app.models import AuditLog, Outlet, Permission, Restaurant, Role, User
 
@@ -246,11 +246,12 @@ def seed_database(db: Session) -> dict[str, int]:
 
 
 def main() -> None:
-    Base.metadata.create_all(bind=engine)
+    verify_database_connection()
+    target = get_safe_database_target()
     db = SessionLocal()
     try:
         counts = seed_database(db)
-        print(f"DirectDine seed complete: {counts}")
+        print(f"DirectDine seed complete on {target}: {counts}")
     finally:
         db.close()
 

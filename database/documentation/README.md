@@ -1,11 +1,13 @@
 # Database Documentation
 
-DirectDine uses SQLAlchemy 2.0 ORM with Alembic migrations located in `backend/migrations/`.
+DirectDine uses SQLAlchemy 2.0 ORM with the **`psycopg` (v3)** driver and Alembic migrations located in `backend/migrations/`.
 
-## Supported Engines
+## Required Database
 
-- **PostgreSQL 16 (Primary / Docker):** Configure `DATABASE_URL=postgresql+psycopg2://directdine:directdine_dev_password@localhost:5432/directdine` in `.env` and start via `docker compose up -d db`.
-- **SQLite (Local Fallback):** Default when PostgreSQL/Docker is not installed locally (`sqlite:///./directdine.db`). Foreign keys are explicitly enabled on every SQLite connection via `PRAGMA foreign_keys=ON`.
+- **PostgreSQL 19 (Local Development / Primary):** Configure `DATABASE_URL=postgresql+psycopg://postgres:YOUR_POSTGRES_PASSWORD@localhost:5432/directdine_db` in `backend/.env`.
+- **Docker Compose:** Start PostgreSQL with `docker compose up -d db`.
+- **No SQLite Fallback:** Development and production environments explicitly require PostgreSQL. If PostgreSQL is unreachable or `DATABASE_URL` is missing, FastAPI fails loudly on startup instead of silently switching to SQLite.
+- **Automated Tests:** Pytest explicitly announces the database target in the test report header (`DirectDine Test Database: ...`). Default unit tests run against an isolated in-memory SQLite database so running `pytest` never modifies or drops tables in `directdine_db`. Set `TEST_DATABASE_URL` to run tests against a dedicated PostgreSQL test database.
 
 ## Running Migrations & Seed
 
