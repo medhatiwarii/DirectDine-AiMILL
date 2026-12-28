@@ -7,6 +7,7 @@ import { DashboardPage } from "./pages/DashboardPage";
 import { StaffPage } from "./pages/StaffPage";
 import { RolesPage } from "./pages/RolesPage";
 import { AuditLogsPage } from "./pages/AuditLogsPage";
+import { MenuPage } from "./pages/MenuPage";
 import { ModuleComingSoonPage } from "./pages/ModuleComingSoonPage";
 
 export function App() {
@@ -61,18 +62,7 @@ export function App() {
               path="menu"
               element={
                 <ProtectedRoute requiredPermission="menu:read">
-                  <ModuleComingSoonPage
-                    title="Menu & Item Management"
-                    day="Day 2"
-                    description="Manage categories, items, GST tax rates, modifiers, sold-out toggles, and historical price versions."
-                    plannedItems={[
-                      "Menu category CRUD",
-                      "Items with descriptions, INR prices, and GST rates",
-                      "Modifiers and add-ons",
-                      "Instant sold-out status toggle",
-                      "Price history versioning for past orders",
-                    ]}
-                  />
+                  <MenuPage />
                 </ProtectedRoute>
               }
             />
