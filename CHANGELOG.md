@@ -2,6 +2,13 @@
 
 All notable changes to **DirectDine** are documented in this file.
 
+## [0.2.0-menu-orders] - Day 2 (2026-12-28)
+
+### Added
+- **Menu Management (`feature/menu-management`):** `menu_categories`, `menu_items`, `menu_item_versions`, `modifiers` tables (migration `20261228_0002`), full CRUD APIs, sold-out toggle, GST configuration, automatic price history snapshots, idempotent seed (4 categories, 12 dishes, 19 modifiers), and `MenuPage` UI.
+- **Floor Plan & Table Management (`feature/table-management`):** `dining_tables` table (migration `20261228_0003`), table CRUD, open-table flow, status transitions (`available`, `occupied`, `reserved`, `cleaning`), idempotent seed (10 tables including `T7`), and interactive `TablesPage` UI.
+- **Order Management (`feature/order-management`):** `orders` and `order_items` tables (migration `20261228_0004`), dine-in & takeaway ordering with authoritative server-side totals and historical price/modifier snapshots, automatic table occupancy & active order display on floor plan, RBAC-restricted item removal after sending to kitchen, and waiter-friendly `OrdersPage` UI.
+
 ## [0.1.0-foundation] - Day 1 (2026-12-27)
 
 ### Added

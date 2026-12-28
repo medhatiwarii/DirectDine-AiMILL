@@ -1,5 +1,35 @@
 # DirectDine — Development Log
 
+## Day 2 — 2026-12-28 — Menu, Floor Plan & Order Management (`v0.2.0-menu-orders`)
+
+### Features Completed
+- **Menu Management (`feature/menu-management`, commit `ecca87e`):**
+  - Tables: `menu_categories`, `menu_items`, `menu_item_versions`, `modifiers` (migration `20261228_0002`).
+  - Category CRUD with duplicate protection and non-empty delete guard.
+  - Menu item CRUD with INR prices, GST rates, veg/non-veg indicator, kitchen station, sold-out toggle, and automatic price/GST/name history versioning (`v1`, `v2`, ...).
+  - Modifier CRUD and idempotent seed (4 categories, 12 dishes, 19 modifiers).
+  - Full `MenuPage` UI wired to live PostgreSQL APIs.
+- **Floor Plan & Table Management (`feature/table-management`, commit `8512a58`):**
+  - Table: `dining_tables` (migration `20261228_0003`) with section, capacity, status (`available`/`occupied`/`reserved`/`cleaning`), and waiter assignment.
+  - Open table endpoint (`POST /api/v1/tables/{id}/open`) with conflict guards for occupied/cleaning tables.
+  - Idempotent seed (10 tables across Main Hall, Window Side, Garden Patio, and Private Dining — including **Table 7 / `T7`**).
+  - Interactive `TablesPage` UI with section grouping, status filter pills, and quick actions.
+- **Order Management (`feature/order-management`):**
+  - Tables: `orders` and `order_items` (migration `20261228_0004`).
+  - Dine-in and takeaway order creation with sequential numbering (`ORD-0001`, ...), server-side authoritative totals, GST calculation, and historical price/modifier snapshots.
+  - Automatic table occupancy on dine-in order creation and live `active_order` summary embedded in `GET /api/v1/tables`.
+  - Role-enforced item removal: waiters can remove items while `open`, while removing items after `sent_to_kitchen` requires Owner or Manager.
+  - Waiter-friendly `OrdersPage` UI with Dine-In/Takeaway switcher, modifier picker, live cart, active orders strip, and Send to Kitchen trigger.
+  - Unified idempotent seed script (`database/seed/seed.py`) now seeds auth + menu + tables together.
+
+### Pending Work for Day 3
+- Kitchen Order Tickets (KOT) generation and numbering with duplicate prevention.
+- Real-time WebSocket Kitchen Display System (KDS) receiving `sent_to_kitchen` orders without exposing billing info.
+- POS & GST Billing (CGST/SGST breakdown, discounts, split bills, simulated Cash/UPI).
+- PRD Case Study Validation: Table 7 bill = ₹1,743.00 and 3-way split of ₹100 = ₹33.34 + ₹33.33 + ₹33.33.
+
+---
+
 ## Day 1 — 2026-12-27 — Project Foundation & Authentication
 
 ### Objectives
@@ -19,36 +49,9 @@
 - React + TypeScript + Vite + Tailwind CSS v4 frontend: split-panel Login page, ProtectedRoute, reusable responsive DashboardLayout with mobile drawer, Overview dashboard, Staff Directory with Create modal & Activate/Deactivate confirm dialog, live Roles & Permissions matrix, Audit Log viewer, and Day 2–5 roadmap shells.
 - Verified persistence across full uvicorn server restart (audit logs and `last_login_at` retained).
 
-### Technical Decisions
-- **Isolated Git init:** Detected an unrelated empty `.git` at `C:\Users\medha\.git`. Ran `git init -b main` inside `AI-MILL-DirectDine` to keep repository history clean without touching the home directory.
-- **Database engine portability:** PostgreSQL 16 and Docker are not installed locally on this machine. Designed SQLAlchemy 2.0 models and Alembic migration using engine-agnostic types (`String(36)` UUIDs, `JSON`, `DateTime(timezone=True)`) so the app runs immediately on SQLite (`sqlite:///./directdine.db`) with `PRAGMA foreign_keys=ON` today and switches to PostgreSQL seamlessly via `DATABASE_URL` and `docker-compose.yml`.
-- **Password hashing:** Used `bcrypt` directly + `PyJWT` instead of `passlib` to avoid known `passlib` + `bcrypt>=4.1` compatibility issues on Python 3.11.
-- **Branch workflow:** Initial scaffold committed on `main`, branched `develop`, then implemented authentication, RBAC, and dashboard on `feature/authentication`.
-
-### Issues Encountered & Fixes
-1. **TypeScript `ImportMeta.env` error (`TS2339`):** Added `frontend/src/vite-env.d.ts` with `/// <reference types="vite/client" />`.
-2. **Vitest selector ambiguity:** Updated `getByLabelText(/password/i)` to `getByLabelText(/^password$/i)` (to avoid matching the "Show password" button) and `getByText("SRK-IND-01")` to `getAllByText("SRK-IND-01")` (displayed in both sidebar and outlet card).
-3. **PyJWT `InsecureKeyLengthWarning` in test fixture:** Extended the pytest-only `SECRET_KEY` to >= 32 bytes.
-4. **Windows `gh` CLI unavailable:** Cannot open GitHub PRs via CLI automatically; pushed `feature/authentication` and documented the exact GitHub Compare/PR URL.
-
-### Test Results
-- **Backend Pytest:** 8 passed, 0 failed (`pytest -v`).
-- **Frontend Typecheck (`tsc --noEmit`):** Passed with 0 errors.
-- **Frontend Vitest + RTL:** 3 passed, 0 failed (`npm test -- --run`).
-- **Frontend Production Build (`vite build`):** Passed cleanly (`dist/` generated in 4.91s).
-- **Alembic + Idempotent Seed:** Applied `20261227_0001`; second seed run created 0 duplicate records.
-- **Restart Persistence Check:** Verified `health=ok`, 7 staff users, and 3 persisted audit logs across server restart.
-
-### PostgreSQL 19 Integration (Branch: `feature/postgresql-integration`)
+### PostgreSQL 19 Integration (Branch: `feature/postgresql-integration`, commit `0c45e54`)
 - Connected directly to local **PostgreSQL 19.0** (`postgresql-x64-19` on `localhost:5432`) using the **`psycopg` v3** (`3.3.11`) driver.
 - Created database `directdine_db` and applied Alembic migration `20261227_0001 (head)` cleanly via `PostgresqlImpl`.
-- Created tables verified: `alembic_version`, `restaurants`, `outlets`, `roles`, `permissions`, `role_permissions`, `users`, `audit_logs`.
-- Removed silent SQLite fallback from `config.py`, `database.py`, `alembic.ini`, `migrations/env.py`, and `database/seed/seed.py`. FastAPI now fails fast with a clear error on startup if PostgreSQL is unreachable.
+- Removed silent SQLite fallback from `config.py`, `database.py`, `alembic.ini`, `migrations/env.py`, and `database/seed/seed.py`.
 - Updated `backend/tests/conftest.py` to print the explicit test database header (`DirectDine Test Database: ...`) and support `TEST_DATABASE_URL`.
 - Verified live FastAPI CRUD write (`POST /api/v1/users`), restart persistence across full `uvicorn` restart, and cleaned up the temporary verification record afterward.
-- Protected credentials in gitignored `backend/.env`; reset `backend/.env.example` and `.env.example` to placeholders only.
-
-### Pending Work for Day 2
-- Menu categories, items, GST tax configuration, modifiers, sold-out status, and item price history versioning.
-- Floor plan & table management.
-- Dine-in and takeaway order management persisted in the database.

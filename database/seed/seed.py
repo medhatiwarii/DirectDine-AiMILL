@@ -246,12 +246,17 @@ def seed_database(db: Session) -> dict[str, int]:
 
 
 def main() -> None:
+    from database.seed.seed_menu import seed_menu_data
+    from database.seed.seed_tables import seed_tables_data
+
     verify_database_connection()
     target = get_safe_database_target()
     db = SessionLocal()
     try:
         counts = seed_database(db)
-        print(f"DirectDine seed complete on {target}: {counts}")
+        menu_counts = seed_menu_data(db)
+        table_counts = seed_tables_data(db)
+        print(f"DirectDine seed complete on {target}: auth={counts}, menu={menu_counts}, tables={table_counts}")
     finally:
         db.close()
 

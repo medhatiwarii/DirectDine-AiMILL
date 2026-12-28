@@ -2,11 +2,12 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import func
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.core.database import get_db
 from app.core.deps import require_permission, require_roles
 from app.models.auth import User
+from app.models.order import Order
 from app.models.table import DiningTable
 from app.schemas.table import (
     DiningTableCreateRequest,
@@ -19,7 +20,20 @@ from app.services.audit import record_audit_event
 router = APIRouter(prefix="/tables", tags=["tables"])
 
 
-def _serialize_table(table: DiningTable) -> dict:
+ACTIVE_ORDER_STATUSES = ("open", "sent_to_kitchen", "preparing", "ready", "served")
+
+
+def _serialize_table(table: DiningTable, active_order: Order | None = None) -> dict:
+    order_summary = None
+    if active_order is not None:
+        item_count = sum(it.quantity for it in active_order.items if it.status != "cancelled")
+        order_summary = {
+            "id": active_order.id,
+            "order_number": active_order.order_number,
+            "status": active_order.status,
+            "item_count": item_count,
+            "total_amount": str(active_order.total_amount),
+        }
     return {
         "id": table.id,
         "table_number": table.table_number,
@@ -34,7 +48,7 @@ def _serialize_table(table: DiningTable) -> dict:
         "opened_at": table.opened_at,
         "notes": table.notes,
         "is_active": table.is_active,
-        "active_order": None,
+        "active_order": order_summary,
         "created_at": table.created_at,
         "updated_at": table.updated_at,
     }
@@ -79,7 +93,18 @@ def list_tables(
         query = query.filter(DiningTable.status == table_status.strip().lower())
 
     tables = query.order_by(DiningTable.section.asc(), DiningTable.table_number.asc()).all()
-    return [_serialize_table(t) for t in tables]
+    active_orders = (
+        db.query(Order)
+        .options(selectinload(Order.items))
+        .filter(
+            Order.outlet_id == current_user.outlet_id,
+            Order.table_id.isnot(None),
+            Order.status.in_(ACTIVE_ORDER_STATUSES),
+        )
+        .all()
+    )
+    order_by_table: dict[str, Order] = {o.table_id: o for o in active_orders if o.table_id}
+    return [_serialize_table(t, order_by_table.get(t.id)) for t in tables]
 
 
 @router.post("", response_model=DiningTableResponse, status_code=status.HTTP_201_CREATED)
