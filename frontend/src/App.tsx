@@ -8,6 +8,7 @@ import { StaffPage } from "./pages/StaffPage";
 import { RolesPage } from "./pages/RolesPage";
 import { AuditLogsPage } from "./pages/AuditLogsPage";
 import { MenuPage } from "./pages/MenuPage";
+import { TablesPage } from "./pages/TablesPage";
 import { ModuleComingSoonPage } from "./pages/ModuleComingSoonPage";
 
 export function App() {
@@ -70,16 +71,7 @@ export function App() {
               path="tables"
               element={
                 <ProtectedRoute requiredPermission="tables:read">
-                  <ModuleComingSoonPage
-                    title="Floor Plan & Table Management"
-                    day="Day 2"
-                    description="Interactive dining room floor plan with occupancy status, active orders, and waiter table actions."
-                    plannedItems={[
-                      "Live occupied vs available table statuses",
-                      "Open table & assign active order",
-                      "Table status transitions",
-                    ]}
-                  />
+                  <TablesPage />
                 </ProtectedRoute>
               }
             />

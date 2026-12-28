@@ -3,6 +3,7 @@ from app.models.audit import AuditLog
 from app.models.auth import Permission, Role, User, role_permissions
 from app.models.menu import MenuCategory, MenuItem, MenuItemVersion, Modifier
 from app.models.restaurant import Outlet, Restaurant
+from app.models.table import DiningTable
 
 __all__ = [
     "Base",
@@ -17,4 +18,5 @@ __all__ = [
     "MenuItem",
     "MenuItemVersion",
     "Modifier",
+    "DiningTable",
 ]
