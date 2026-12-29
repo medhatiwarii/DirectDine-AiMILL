@@ -26,4 +26,6 @@ cd ..
 python -m database.seed.seed
 ```
 
-The seed script is **idempotent**: running it multiple times will never duplicate the restaurant, outlet, roles, permissions, or staff records.
+The unified seed script is **idempotent**: running it multiple times will never duplicate restaurants, outlets, roles, permissions, staff accounts, menu categories/items/modifiers, dining tables, kitchen stations, ingredients, or recipe links.
+
+Current schema head (Day 4): **`20261229_0007`** (23 tables in `directdine_db`).
