@@ -10,6 +10,7 @@ import { AuditLogsPage } from "./pages/AuditLogsPage";
 import { MenuPage } from "./pages/MenuPage";
 import { TablesPage } from "./pages/TablesPage";
 import { OrdersPage } from "./pages/OrdersPage";
+import { KitchenDisplayPage } from "./pages/KitchenDisplayPage";
 import { ModuleComingSoonPage } from "./pages/ModuleComingSoonPage";
 
 export function App() {
@@ -88,16 +89,7 @@ export function App() {
               path="kitchen"
               element={
                 <ProtectedRoute requiredPermission="kitchen:read">
-                  <ModuleComingSoonPage
-                    title="Kitchen Display System & KOT"
-                    day="Day 3"
-                    description="Real-time WebSocket kitchen queue combining dine-in and direct online orders without exposing billing data."
-                    plannedItems={[
-                      "KOT numbering & duplicate prevention",
-                      "Accept, Preparing, and Ready live status flow",
-                      "WebSocket push updates across kitchen & floor",
-                    ]}
-                  />
+                  <KitchenDisplayPage />
                 </ProtectedRoute>
               }
             />

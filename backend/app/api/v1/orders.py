@@ -18,6 +18,8 @@ from app.schemas.order import (
     OrderStatusUpdateRequest,
 )
 from app.services.audit import record_audit_event
+from app.services.kitchen import create_kot_for_order, serialize_kot
+from app.services.ws_manager import ws_manager
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
@@ -391,7 +393,7 @@ def remove_order_item(
 
 
 @router.post("/{order_id}/send-to-kitchen", response_model=OrderResponse)
-def send_order_to_kitchen(
+async def send_order_to_kitchen(
     order_id: str,
     request: Request,
     current_user: User = Depends(require_permission("orders:write")),
@@ -411,6 +413,7 @@ def send_order_to_kitchen(
         )
 
     order.status = "sent_to_kitchen"
+    kot, created = create_kot_for_order(db, order)
     record_audit_event(
         db,
         action="order.sent_to_kitchen",
@@ -419,10 +422,18 @@ def send_order_to_kitchen(
         restaurant_id=current_user.restaurant_id,
         outlet_id=current_user.outlet_id,
         actor_user_id=current_user.id,
-        metadata={"order_number": order.order_number, "item_count": len(active_items)},
+        metadata={
+            "order_number": order.order_number,
+            "kot_number": kot.kot_number,
+            "kot_created": created,
+            "item_count": len(active_items),
+        },
         ip_address=request.client.host if request.client else None,
     )
     db.commit()
+    db.refresh(kot)
+    if created:
+        await ws_manager.broadcast(current_user.outlet_id, "kot.created", serialize_kot(kot))
     return _serialize_order(_get_order_or_404(db, order.id, current_user))
 
 
