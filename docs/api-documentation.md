@@ -89,4 +89,46 @@ Requires `audit:read` permission (Owner, Accountant). Returns recent audit event
 ## Dashboard Summary
 
 ### `GET /api/v1/dashboard/summary`
-Requires authentication. Returns Day 1 operational overview metrics (active staff count, roles count, outlet info, recent audit count, and module readiness status).
+Requires authentication. Returns operational overview metrics and module rollout status.
+
+## Menu Management (`/api/v1/menu`)
+- `GET/POST /menu/categories`, `PATCH/DELETE /menu/categories/{id}`
+- `GET/POST /menu/items`, `GET/PATCH/DELETE /menu/items/{id}`
+- `PATCH /menu/items/{id}/sold-out`
+- `GET /menu/items/{id}/versions` (historical price/GST snapshots)
+- `POST /menu/items/{id}/modifiers`, `PATCH/DELETE /menu/modifiers/{id}`
+
+## Floor Plan & Tables (`/api/v1/tables`)
+- `GET/POST /tables`, `PATCH/DELETE /tables/{id}`
+- `POST /tables/{id}/open`
+- `PATCH /tables/{id}/status` (`available`, `occupied`, `reserved`, `cleaning`)
+
+## Orders (`/api/v1/orders`)
+- `GET/POST /orders`, `GET /orders/{id}`
+- `POST /orders/{id}/items`, `DELETE /orders/{id}/items/{item_id}` (Owner/Manager required after sent to kitchen)
+- `POST /orders/{id}/send-to-kitchen` (idempotently creates KOT, auto-deducts recipe inventory, broadcasts WebSocket event)
+- `PATCH /orders/{id}/status`
+
+## Kitchen Display & WebSockets (`/api/v1/kitchen` & `/api/v1/ws/kitchen`)
+- `GET /kitchen/stations`
+- `GET /kitchen/kots` (sanitized: **no prices, GST, or guest PII**)
+- `POST /kitchen/kots/{id}/accept`, `PATCH /kitchen/kots/{id}/status`
+- `WS /api/v1/ws/kitchen?token=<jwt>` (`kot.created`, `kot.updated`)
+
+## POS & GST Billing (`/api/v1/billing`)
+- `GET /billing/bills`, `GET /billing/bills/{id}`
+- `POST /billing/bills/from-order/{order_id}` (idempotent per order)
+- `PATCH /billing/bills/{id}/discount` (requires `billing:discount`, blocked once `paid`)
+- `GET /billing/bills/{id}/split-preview?ways=3` (`₹100 / 3 = ["33.34", "33.33", "33.33"]`)
+- `POST /billing/bills/{id}/payments` (simulated Cash/UPI/Card, prevents overpayment, locks bill when paid)
+
+## Inventory & Recipes (`/api/v1/inventory`)
+- `GET/POST /inventory/ingredients`, `POST /inventory/ingredients/{id}/adjust`
+- `GET /inventory/alerts` (low-stock and negative-stock alerts)
+- `GET/POST /inventory/recipes`, `DELETE /inventory/recipes/{id}`
+- `GET /inventory/movements`
+
+## Public Direct Ordering (`/api/v1/public` — No Auth Required)
+- `GET /public/restaurant/{slug}` (public menu + transparent fixed-fee policy: `₹19` flat fee)
+- `POST /public/restaurant/{slug}/orders` (authoritative server-side pricing, simulated payment, enters shared KDS queue, auto-deducts inventory)
+- `GET /public/orders/{order_number}` (live diner order tracker)
