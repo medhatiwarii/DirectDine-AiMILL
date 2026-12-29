@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.v1 import audit, auth, billing, dashboard, health, inventory, kitchen, menu, orders, roles, tables, users
+from app.api.v1 import audit, auth, billing, dashboard, direct, health, inventory, kitchen, menu, orders, roles, tables, users
 
 api_router = APIRouter()
 api_router.include_router(health.router)
@@ -15,3 +15,4 @@ api_router.include_router(orders.router)
 api_router.include_router(kitchen.router)
 api_router.include_router(billing.router)
 api_router.include_router(inventory.router)
+api_router.include_router(direct.router)

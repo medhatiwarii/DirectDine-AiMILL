@@ -246,6 +246,8 @@ def seed_database(db: Session) -> dict[str, int]:
 
 
 def main() -> None:
+    from database.seed.seed_inventory import seed_inventory_data
+    from database.seed.seed_kitchen import seed_kitchen_stations
     from database.seed.seed_menu import seed_menu_data
     from database.seed.seed_tables import seed_tables_data
 
@@ -256,7 +258,13 @@ def main() -> None:
         counts = seed_database(db)
         menu_counts = seed_menu_data(db)
         table_counts = seed_tables_data(db)
-        print(f"DirectDine seed complete on {target}: auth={counts}, menu={menu_counts}, tables={table_counts}")
+        kitchen_counts = seed_kitchen_stations(db)
+        inventory_counts = seed_inventory_data(db)
+        print(
+            f"DirectDine seed complete on {target}: "
+            f"auth={counts}, menu={menu_counts}, tables={table_counts}, "
+            f"kitchen={kitchen_counts}, inventory={inventory_counts}"
+        )
     finally:
         db.close()
 

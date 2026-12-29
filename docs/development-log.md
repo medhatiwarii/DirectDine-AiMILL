@@ -1,57 +1,45 @@
 # DirectDine — Development Log
 
-## Day 2 — 2026-12-28 — Menu, Floor Plan & Order Management (`v0.2.0-menu-orders`)
+## Day 3 & Day 4 — 2026-12-29 — Kitchen, POS Billing, Inventory & Direct Ordering
 
-### Features Completed
-- **Menu Management (`feature/menu-management`, commit `ecca87e`):**
-  - Tables: `menu_categories`, `menu_items`, `menu_item_versions`, `modifiers` (migration `20261228_0002`).
-  - Category CRUD with duplicate protection and non-empty delete guard.
-  - Menu item CRUD with INR prices, GST rates, veg/non-veg indicator, kitchen station, sold-out toggle, and automatic price/GST/name history versioning (`v1`, `v2`, ...).
-  - Modifier CRUD and idempotent seed (4 categories, 12 dishes, 19 modifiers).
-  - Full `MenuPage` UI wired to live PostgreSQL APIs.
-- **Floor Plan & Table Management (`feature/table-management`, commit `8512a58`):**
-  - Table: `dining_tables` (migration `20261228_0003`) with section, capacity, status (`available`/`occupied`/`reserved`/`cleaning`), and waiter assignment.
-  - Open table endpoint (`POST /api/v1/tables/{id}/open`) with conflict guards for occupied/cleaning tables.
-  - Idempotent seed (10 tables across Main Hall, Window Side, Garden Patio, and Private Dining — including **Table 7 / `T7`**).
-  - Interactive `TablesPage` UI with section grouping, status filter pills, and quick actions.
-- **Order Management (`feature/order-management`):**
-  - Tables: `orders` and `order_items` (migration `20261228_0004`).
-  - Dine-in and takeaway order creation with sequential numbering (`ORD-0001`, ...), server-side authoritative totals, GST calculation, and historical price/modifier snapshots.
-  - Automatic table occupancy on dine-in order creation and live `active_order` summary embedded in `GET /api/v1/tables`.
-  - Role-enforced item removal: waiters can remove items while `open`, while removing items after `sent_to_kitchen` requires Owner or Manager.
-  - Waiter-friendly `OrdersPage` UI with Dine-In/Takeaway switcher, modifier picker, live cart, active orders strip, and Send to Kitchen trigger.
-  - Unified idempotent seed script (`database/seed/seed.py`) now seeds auth + menu + tables together.
+### Day 3 (`v0.3.0-kitchen-pos`)
+- **Kitchen Display & KOT (`feature/kitchen-display`, commit `679449b`):**
+  - Migration `20261229_0005`: `kitchen_stations`, `kots`.
+  - Idempotent KOT creation linked to `POST /api/v1/orders/{id}/send-to-kitchen`.
+  - Real-time WebSocket broadcast hub (`WS /api/v1/ws/kitchen`) pushing `kot.created` and `kot.updated` events per outlet.
+  - Strict sanitization: kitchen payloads never include prices, GST, or guest phone/name.
+  - `KitchenDisplayPage` UI with live status columns (`Queued`, `Accepted`, `Preparing`, `Ready`).
+- **POS & GST Billing (`feature/pos-billing`, commit `4e0c151`):**
+  - Migration `20261229_0006`: `bills`, `bill_items`, `payments`.
+  - Exact `Decimal` CGST/SGST calculation, authorized discounts (`billing:discount`), and finalized-bill locking (`409` on edits after paid).
+  - Paisa-accurate equal split helper verified: **`₹100.00 / 3 = [₹33.34, ₹33.33, ₹33.33]`**.
+  - PRD Table 7 validation verified: `2× Paneer Butter Masala + 2× Butter Chicken + 2× Butter Naan + 1× Fresh Lime Soda` = `₹1,660.00 + ₹41.50 CGST + ₹41.50 SGST = ₹1,743.00`.
+  - Simulated Cash / UPI / Card payments clearly labeled as simulated.
 
-### Pending Work for Day 3
-- Kitchen Order Tickets (KOT) generation and numbering with duplicate prevention.
-- Real-time WebSocket Kitchen Display System (KDS) receiving `sent_to_kitchen` orders without exposing billing info.
-- POS & GST Billing (CGST/SGST breakdown, discounts, split bills, simulated Cash/UPI).
-- PRD Case Study Validation: Table 7 bill = ₹1,743.00 and 3-way split of ₹100 = ₹33.34 + ₹33.33 + ₹33.33.
+### Day 4 (`v0.4.0-direct-ordering`)
+- **Recipe-Based Inventory (`feature/inventory`, commit `2bd8464`):**
+  - Migration `20261229_0007`: `ingredients`, `recipes`, `stock_movements`.
+  - Idempotent automatic stock deduction on order confirmation (`send-to-kitchen` and direct online checkout).
+  - Explicit `is_low_stock` and `is_negative_stock` alert flags so negative stock never goes unnoticed.
+  - Seeded 11 realistic ingredients and 24 recipe links (`database/seed/seed_inventory.py`).
+- **Direct Ordering Network (`feature/direct-ordering`):**
+  - Public unauthenticated storefront `/order/spice-route-kitchen` backed by `/api/v1/public/restaurant/{slug}`.
+  - Transparent fixed-fee policy (`₹19.00` flat fee + `₹49.00` delivery fee vs 25–30% aggregator commission).
+  - Server-side authoritative pricing ignores any tampered client totals.
+  - Direct orders enter the **exact same kitchen queue (KDS)** with `channel="direct_online"` and auto-deduct recipe inventory.
+  - PRD Direct Order validation verified: `1× Paneer Butter Masala (₹320) + 1× Hyderabadi Dum Biryani (₹340) = ₹660 + ₹33 GST (₹16.50 CGST + ₹16.50 SGST) + ₹19 fixed fee + ₹49 delivery = ₹761.00`.
+
+### Pending Work for Day 5
+- Settlement CSV import, expected vs received reconciliation (`₹63.00` discrepancy + duplicate refund detection).
+- Daily sales, sales by channel, popular dishes, payment & inventory summary reports.
+- Controlled AI ordering assistant with strict menu grounding, schema validation, and explicit confirmation.
 
 ---
 
-## Day 1 — 2026-12-27 — Project Foundation & Authentication
+## Day 2 — 2026-12-28 — Menu, Floor Plan & Order Management (`v0.2.0-menu-orders`)
+- Menu Management (`feature/menu-management`, commit `ecca87e`): migration `20261228_0002`, 4 categories, 12 dishes, 19 modifiers, price versioning.
+- Table Management (`feature/table-management`, commit `8512a58`): migration `20261228_0003`, 10 tables including `T7`.
+- Order Management (`feature/order-management`, commit `6ec3497`): migration `20261228_0004`, dine-in/takeaway orders with server-side totals.
 
-### Objectives
-- Inspect workspace, Git configuration, and GitHub repository (`medhatiwarii/DirectDine-AiMILL`).
-- Initialize isolated Git repo and monorepo structure.
-- Build FastAPI backend, SQLAlchemy ORM models, Alembic migration, and idempotent seed script.
-- Implement JWT authentication, server-side RBAC for all 7 roles, and audit logging.
-- Build React + TypeScript + Vite + Tailwind CSS dashboard shell with login and auth-protected views.
-- Add automated backend and frontend tests.
-- Push commits cleanly to GitHub (`main`, `develop`, `feature/authentication`).
-
-### Features Completed
-- Monorepo layout with Docker Compose (PostgreSQL 16), GitHub Actions CI, `.env.example`, and `.gitignore`.
-- Normalized SQLAlchemy 2.0 schema (`restaurants`, `outlets`, `roles`, `permissions`, `role_permissions`, `users`, `audit_logs`) with Alembic initial migration `20261227_0001`.
-- Idempotent seed script populating `Spice Route Kitchen` (`Indiranagar Flagship` / `SRK-IND-01`), 7 roles, 21 permissions, and 7 demo staff accounts.
-- FastAPI v1 API: `/health`, `/auth/login`, `/auth/me`, `/auth/logout`, `/outlet/current`, `/users` (list/create/status toggle), `/roles`, `/permissions`, `/audit-logs`, `/dashboard/summary`.
-- React + TypeScript + Vite + Tailwind CSS v4 frontend: split-panel Login page, ProtectedRoute, reusable responsive DashboardLayout with mobile drawer, Overview dashboard, Staff Directory with Create modal & Activate/Deactivate confirm dialog, live Roles & Permissions matrix, Audit Log viewer, and Day 2–5 roadmap shells.
-- Verified persistence across full uvicorn server restart (audit logs and `last_login_at` retained).
-
-### PostgreSQL 19 Integration (Branch: `feature/postgresql-integration`, commit `0c45e54`)
-- Connected directly to local **PostgreSQL 19.0** (`postgresql-x64-19` on `localhost:5432`) using the **`psycopg` v3** (`3.3.11`) driver.
-- Created database `directdine_db` and applied Alembic migration `20261227_0001 (head)` cleanly via `PostgresqlImpl`.
-- Removed silent SQLite fallback from `config.py`, `database.py`, `alembic.ini`, `migrations/env.py`, and `database/seed/seed.py`.
-- Updated `backend/tests/conftest.py` to print the explicit test database header (`DirectDine Test Database: ...`) and support `TEST_DATABASE_URL`.
-- Verified live FastAPI CRUD write (`POST /api/v1/users`), restart persistence across full `uvicorn` restart, and cleaned up the temporary verification record afterward.
+## Day 1 — 2026-12-27 — Foundation, Auth & PostgreSQL 19 (`v0.1.0-foundation`)
+- Monorepo scaffold, JWT auth, 7 RBAC roles, 21 permissions, audit logging, PostgreSQL 19 (`psycopg` v3) integration (`0c45e54`).
