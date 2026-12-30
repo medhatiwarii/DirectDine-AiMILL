@@ -46,6 +46,15 @@ interface TrackData {
   total_amount: string;
 }
 
+interface AIParseResult {
+  status: "ready_for_confirmation" | "needs_clarification" | "no_match";
+  requires_customer_confirmation: boolean;
+  items: { menu_item_id: string; name: string; quantity: number; unit_price: string }[];
+  rejected: { requested_text: string; reason: string; detail: string }[];
+  clarification_questions: string[];
+  estimated_subtotal: string;
+}
+
 export function DirectOrderPage() {
   const { slug = "spice-route-kitchen" } = useParams();
   const [store, setStore] = useState<PublicStorefront | null>(null);
@@ -63,6 +72,40 @@ export function DirectOrderPage() {
 
   const [receipt, setReceipt] = useState<ReceiptData | null>(null);
   const [tracking, setTracking] = useState<TrackData | null>(null);
+
+  const [aiPrompt, setAiPrompt] = useState("");
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiResult, setAiResult] = useState<AIParseResult | null>(null);
+
+  const handleAiParse = async () => {
+    if (!store || !aiPrompt.trim()) return;
+    setError(null);
+    setAiLoading(true);
+    try {
+      const { data } = await api.post<AIParseResult>(
+        `/public/restaurant/${store.restaurant.slug}/ai-parse`,
+        { prompt: aiPrompt.trim() }
+      );
+      setAiResult(data);
+    } catch (err) {
+      setError(getApiErrorMessage(err));
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
+  const confirmAiItems = () => {
+    if (!aiResult) return;
+    setCart((prev) => {
+      const next = { ...prev };
+      for (const it of aiResult.items) {
+        next[it.menu_item_id] = (next[it.menu_item_id] || 0) + it.quantity;
+      }
+      return next;
+    });
+    setAiResult(null);
+    setAiPrompt("");
+  };
 
   useEffect(() => {
     setLoading(true);
@@ -229,6 +272,77 @@ export function DirectOrderPage() {
           <div className="grid gap-8 lg:grid-cols-12">
             {/* Menu */}
             <div className="space-y-5 lg:col-span-8">
+              {/* Controlled AI Ordering Assistant */}
+              <div className="rounded-2xl border border-brand-200 bg-brand-50/40 p-4">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-brand-700">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  AI Quick-Order Assistant (Menu-Grounded · Confirmation Required)
+                </div>
+                <div className="mt-2.5 flex flex-col gap-2 sm:flex-row">
+                  <input
+                    value={aiPrompt}
+                    onChange={(e) => setAiPrompt(e.target.value)}
+                    placeholder='Try: "2 Paneer Butter Masala and 1 Butter Naan"'
+                    className="flex-1 rounded-lg border border-brand-200 bg-white px-3 py-2 text-xs outline-none focus:border-brand-600"
+                  />
+                  <button
+                    type="button"
+                    disabled={aiLoading || !aiPrompt.trim()}
+                    onClick={handleAiParse}
+                    className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+                  >
+                    {aiLoading ? "Parsing…" : "Parse Order"}
+                  </button>
+                </div>
+
+                {aiResult && (
+                  <div className="mt-3 space-y-2 rounded-xl border border-slate-200 bg-white p-3 text-xs">
+                    {aiResult.items.length > 0 && (
+                      <div>
+                        <p className="font-semibold text-emerald-700">
+                          Matched on Menu (Est. Subtotal: {formatINR(Number(aiResult.estimated_subtotal))})
+                        </p>
+                        <ul className="mt-1 space-y-0.5 text-slate-700">
+                          {aiResult.items.map((it) => (
+                            <li key={it.menu_item_id}>
+                              • {it.quantity}× {it.name} ({formatINR(Number(it.unit_price))})
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    )}
+                    {aiResult.rejected.length > 0 && (
+                      <div className="rounded-lg bg-red-50 p-2 text-red-700">
+                        {aiResult.rejected.map((r, i) => (
+                          <p key={i}>• {r.detail}</p>
+                        ))}
+                      </div>
+                    )}
+                    {aiResult.clarification_questions.map((q, i) => (
+                      <p key={i} className="text-amber-700">? {q}</p>
+                    ))}
+                    <div className="flex gap-2 pt-1">
+                      {aiResult.items.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={confirmAiItems}
+                          className="rounded-lg bg-brand-600 px-3 py-1.5 font-semibold text-white hover:bg-brand-700"
+                        >
+                          Confirm &amp; Add to Cart
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => setAiResult(null)}
+                        className="rounded-lg border border-slate-200 px-3 py-1.5 text-slate-600"
+                      >
+                        Dismiss
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap gap-2">
                   <button

@@ -1,5 +1,21 @@
 # DirectDine — Development Log
 
+## Day 5 — 2026-12-30 — Finance, Reports & Controlled AI (`v0.5.0-intelligence`)
+- **Finance Reconciliation (`feature/finance-reconciliation`, commit `ba083d7`):**
+  - Migration `20261230_0008`: `settlements`, `settlement_lines`, `refunds`.
+  - Multipart CSV import with expected vs received reconciliation and duplicate refund detection.
+  - PRD Case Study 3 verified using `database/seed/sample_settlement_prd.csv`: **`₹63.00` discrepancy** (`DIR-1002`) + **duplicate refund** (`REF-9001` on `ORD-1003`).
+  - Daily sales, sales by channel, popular dishes, payment summary, and inventory health reports API + `FinancePage` UI.
+- **Controlled AI Ordering Assistant (`feature/ai-ordering`):**
+  - Migration `20261230_0009`: `ai_order_logs`.
+  - Menu-grounded parser (`backend/app/ai/parser.py`) returning Pydantic-validated `AIParsedOrderSchema`, rejecting sold-out & unknown dishes without inventing items, and requiring explicit customer confirmation.
+  - Integrated Quick-Order AI widget on `DirectOrderPage`.
+
+### Pending Work for Day 6
+- Full regression & responsive QA (`390px` / `768px` / `1440px`), deployment guide, final cleanup, PR merges into `develop` → `main`, and `v1.0.0-mvp` tag.
+
+---
+
 ## Day 3 & Day 4 — 2026-12-29 — Kitchen, POS Billing, Inventory & Direct Ordering
 
 ### Day 3 (`v0.3.0-kitchen-pos`)

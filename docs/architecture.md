@@ -25,6 +25,8 @@ flowchart LR
 - **POS & GST Billing (`billing.py`, `services/billing.py`)** — Exact `Decimal` CGST/SGST calculation, authorized discounts, paisa-accurate split calculator, simulated Cash/UPI/Card payments, locked finalized bills.
 - **Inventory (`inventory.py`, `services/inventory.py`)** — Ingredients, recipes, idempotent auto-deduction on order confirmation, low/negative stock alerts, stock movement ledger.
 - **Direct Ordering (`direct.py`)** — Unauthenticated public storefront, transparent fixed-fee model (`₹19` flat fee), simulated checkout entering the shared KDS queue and deducting inventory.
+- **Finance & Reports (`finance.py`, `services/finance.py`)** — CSV settlement reconciliation, short/over payout & duplicate refund detection, exception dashboard, and sales/channel/dish/payment/inventory reporting.
+- **AI Ordering Assistant (`ai.py`, `ai/parser.py`)** — Deterministic menu-grounded parser with strict Pydantic schema validation, explicit sold-out/unknown rejection, mandatory confirmation, and audit trail (`ai_order_logs`).
 
 ## Backend Layering
 

@@ -71,7 +71,7 @@ ROADMAP_MODULES = [
         "key": "finance",
         "title": "Finance Reconciliation & AI",
         "phase": "Day 5",
-        "status": "planned",
+        "status": "live",
         "description": "CSV settlement reconciliation, duplicate refund checks, reports, and AI assistant.",
     },
 ]

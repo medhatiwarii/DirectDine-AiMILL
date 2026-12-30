@@ -42,7 +42,7 @@ const OPS_NAV: NavItem[] = [
   { label: "POS & Billing", to: "/billing", icon: CreditCard, permission: "billing:read" },
   { label: "Inventory", to: "/inventory", icon: Package, permission: "inventory:read" },
   { label: "Public Storefront", to: "/order/spice-route-kitchen", icon: Store },
-  { label: "Finance & Reports", to: "/finance", icon: TrendingUp, permission: "finance:read", badge: "Day 5" },
+  { label: "Finance & Reports", to: "/finance", icon: TrendingUp, permission: "finance:read" },
 ];
 
 export function DashboardLayout() {
@@ -222,7 +222,7 @@ export function DashboardLayout() {
           <div className="flex items-center gap-3">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-              Day 4 · v0.4.0
+              Day 5 · v0.5.0
             </span>
             <span className="hidden rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700 md:inline-flex">
               {user?.role_display_name}

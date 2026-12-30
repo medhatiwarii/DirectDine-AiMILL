@@ -132,3 +132,12 @@ Requires authentication. Returns operational overview metrics and module rollout
 - `GET /public/restaurant/{slug}` (public menu + transparent fixed-fee policy: `₹19` flat fee)
 - `POST /public/restaurant/{slug}/orders` (authoritative server-side pricing, simulated payment, enters shared KDS queue, auto-deducts inventory)
 - `GET /public/orders/{order_number}` (live diner order tracker)
+
+## Finance Reconciliation & Reports (`/api/v1/finance`)
+- `POST /finance/settlements/import` (multipart CSV upload, `finance:write`)
+- `GET /finance/settlements`, `GET /finance/exceptions`, `GET /finance/refunds` (`finance:read`)
+- `GET /finance/reports/summary` (daily sales, sales by channel, popular dishes, payment summary, inventory health — `reports:read`)
+
+## Controlled AI Ordering Assistant
+- `POST /public/restaurant/{slug}/ai-parse` (menu-grounded natural-language parser returning strict `AIParsedOrderSchema` with rejected sold-out/unknown dishes and `requires_customer_confirmation: true`)
+- `GET /ai/logs` (audit trail of AI parse requests — `audit:read`)
