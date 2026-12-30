@@ -2,6 +2,7 @@ from app.core.database import Base
 from app.models.audit import AuditLog
 from app.models.auth import Permission, Role, User, role_permissions
 from app.models.billing import Bill, BillItem, Payment
+from app.models.finance import Refund, Settlement, SettlementLine
 from app.models.inventory import Ingredient, Recipe, StockMovement
 from app.models.kitchen import KOT, KitchenStation
 from app.models.menu import MenuCategory, MenuItem, MenuItemVersion, Modifier
@@ -33,4 +34,7 @@ __all__ = [
     "Ingredient",
     "Recipe",
     "StockMovement",
+    "Settlement",
+    "SettlementLine",
+    "Refund",
 ]

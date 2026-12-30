@@ -1,0 +1,5 @@
+order_reference,channel,line_type,expected_amount,received_amount,fee_deducted,refund_amount,refund_reference,notes
+ORD-1001,dine_in,payout,1743.00,1743.00,0.00,0.00,,Table 7 matched settlement
+DIR-1002,direct_online,payout,761.00,698.00,63.00,0.00,,Unexplained payout shortfall
+ORD-1003,direct_online,refund,0.00,0.00,0.00,180.00,REF-9001,Missing dessert refund
+ORD-1003,direct_online,refund,0.00,0.00,0.00,180.00,REF-9001,Duplicate refund entry
