@@ -2,6 +2,19 @@
 
 All notable changes to **DirectDine** are documented in this file.
 
+## [1.0.0-mvp] - Day 6 / Deployment Readiness (2026-12-30)
+
+### Added
+- **Vercel + Render + Neon deployment readiness (`feature/deployment-readiness`):**
+  - `render.yaml` Render Blueprint with Alembic migration startup and `/api/v1/health` health check.
+  - `backend/scripts/start.sh` production start script (`alembic upgrade head && exec uvicorn ... --proxy-headers`).
+  - `frontend/vercel.json` SPA rewrites for React Router deep links.
+  - Automatic normalization of `postgres://` and `postgresql://` URLs to `postgresql+psycopg://` plus `pool_recycle=300` for serverless PostgreSQL.
+  - Production guard requiring strong `SECRET_KEY` (>= 32 chars) when `APP_ENV=production`.
+  - WebSocket auto-reconnect (5s backoff) and HTTPS→`wss://` handling in `KitchenDisplayPage`.
+  - Full step-by-step deployment guide and free-tier limits in `docs/deployment.md`.
+  - Deployment configuration unit tests (`backend/tests/test_deployment_config.py`).
+
 ## [0.5.0-intelligence] - Day 5 (2026-12-30)
 
 ### Added

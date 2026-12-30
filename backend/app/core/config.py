@@ -6,6 +6,17 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
 ROOT_DIR = Path(__file__).resolve().parents[3]
+DEFAULT_DEV_SECRET = "dev-only-insecure-secret-key-change-in-env"
+
+
+def normalize_postgres_url(raw_url: str) -> str:
+    """Normalize Neon/Render postgres:// or postgresql:// URLs to psycopg v3 driver."""
+    url = raw_url.strip()
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url[len("postgres://") :]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://") :]
+    return url
 
 
 class Settings(BaseSettings):
@@ -14,7 +25,7 @@ class Settings(BaseSettings):
     debug: bool = True
     api_v1_prefix: str = "/api/v1"
 
-    secret_key: str = "dev-only-insecure-secret-key-change-in-env"
+    secret_key: str = DEFAULT_DEV_SECRET
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 480
 
@@ -39,22 +50,26 @@ class Settings(BaseSettings):
                     "(e.g. postgresql+psycopg://postgres:YOUR_PASSWORD@localhost:5432/directdine_db). "
                     "SQLite fallback has been disabled for development/production."
                 )
-            if not url.startswith(("postgresql://", "postgresql+psycopg://", "postgresql+psycopg2://")):
+            url = normalize_postgres_url(url)
+            if not url.startswith(("postgresql+psycopg://", "postgresql+psycopg2://")):
                 raise ValueError(
                     f"Invalid DATABASE_URL scheme for APP_ENV='{self.app_env}'. "
                     "DirectDine requires PostgreSQL (postgresql+psycopg://...). "
                     "SQLite fallback has been disabled."
                 )
+            if self.app_env == "production":
+                if self.secret_key == DEFAULT_DEV_SECRET or len(self.secret_key) < 32:
+                    raise ValueError(
+                        "SECRET_KEY must be a strong random value (>= 32 chars) in production."
+                    )
         elif not url:
-            raise ValueError(
-                "DATABASE_URL must be explicitly set when APP_ENV='test'."
-            )
+            raise ValueError("DATABASE_URL must be explicitly set when APP_ENV='test'.")
         self.database_url = url
         return self
 
     @property
     def cors_origins_list(self) -> list[str]:
-        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+        return [origin.strip().rstrip("/") for origin in self.cors_origins.split(",") if origin.strip()]
 
     @property
     def database_scheme(self) -> str:

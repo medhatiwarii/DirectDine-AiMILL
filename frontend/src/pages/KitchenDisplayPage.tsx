@@ -67,36 +67,46 @@ export function KitchenDisplayPage() {
     void loadKots();
   }, [loadKots]);
 
-  // Real-time WebSocket subscription
+  // Real-time WebSocket subscription (automatically uses wss:// on HTTPS deployments & reconnects)
   useEffect(() => {
     const token = localStorage.getItem(TOKEN_STORAGE_KEY);
     if (!token) return;
 
-    const apiBase = import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1";
+    const apiBase = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1").replace(/\/$/, "");
     const wsUrl = apiBase.replace(/^http/, "ws") + `/ws/kitchen?token=${encodeURIComponent(token)}`;
     let socket: WebSocket | null = null;
+    let reconnectTimer: number | null = null;
     let cancelled = false;
 
-    try {
-      socket = new WebSocket(wsUrl);
-      socket.onopen = () => {
-        if (!cancelled) setWsConnected(true);
-      };
-      socket.onmessage = () => {
-        if (!cancelled) void loadKots();
-      };
-      socket.onclose = () => {
-        if (!cancelled) setWsConnected(false);
-      };
-      socket.onerror = () => {
-        if (!cancelled) setWsConnected(false);
-      };
-    } catch {
-      setWsConnected(false);
-    }
+    const connect = () => {
+      if (cancelled) return;
+      try {
+        socket = new WebSocket(wsUrl);
+        socket.onopen = () => {
+          if (!cancelled) setWsConnected(true);
+        };
+        socket.onmessage = () => {
+          if (!cancelled) void loadKots();
+        };
+        socket.onclose = () => {
+          if (!cancelled) {
+            setWsConnected(false);
+            reconnectTimer = window.setTimeout(connect, 5000);
+          }
+        };
+        socket.onerror = () => {
+          if (!cancelled) setWsConnected(false);
+        };
+      } catch {
+        setWsConnected(false);
+      }
+    };
+
+    connect();
 
     return () => {
       cancelled = true;
+      if (reconnectTimer !== null) window.clearTimeout(reconnectTimer);
       socket?.close();
     };
   }, [loadKots]);
