@@ -14,7 +14,7 @@ import { KitchenDisplayPage } from "./pages/KitchenDisplayPage";
 import { BillingPage } from "./pages/BillingPage";
 import { InventoryPage } from "./pages/InventoryPage";
 import { DirectOrderPage } from "./pages/DirectOrderPage";
-import { ModuleComingSoonPage } from "./pages/ModuleComingSoonPage";
+import { FinancePage } from "./pages/FinancePage";
 
 export function App() {
   return (
@@ -118,16 +118,7 @@ export function App() {
               path="finance"
               element={
                 <ProtectedRoute requiredPermission="finance:read">
-                  <ModuleComingSoonPage
-                    title="Finance Reconciliation & Reports"
-                    day="Day 5"
-                    description="Import settlement CSVs, catch discrepancies and duplicate refunds, and view daily sales analytics."
-                    plannedItems={[
-                      "PRD validation: ₹63.00 settlement discrepancy & duplicate refund",
-                      "Daily sales, channel mix, and popular dishes",
-                      "Controlled AI ordering assistant (after P0 completion)",
-                    ]}
-                  />
+                  <FinancePage />
                 </ProtectedRoute>
               }
             />
