@@ -17,7 +17,7 @@ DirectDine unifies two interconnected products on a single database, menu, kitch
 | --- | --- |
 | Frontend | React, TypeScript, Vite, Tailwind CSS, React Router, Axios, Lucide Icons |
 | Backend | Python 3.11, FastAPI, Pydantic v2, SQLAlchemy 2.0, Alembic |
-| Database | PostgreSQL 16 (production / Docker) — SQLite supported locally as a fallback when Postgres isn't installed |
+| Database | PostgreSQL 19 (required for development & production) via `psycopg` v3 driver |
 | Auth | JWT (`PyJWT`) + `bcrypt` password hashing + server-side RBAC |
 | Testing | Pytest + HTTPX (backend), Vitest + React Testing Library (frontend) |
 | Real-time | WebSockets (planned Day 3 for Kitchen Display System) |
@@ -59,12 +59,19 @@ DirectDine-AiMILL/
 ```bash
 git clone https://github.com/medhatiwarii/DirectDine-AiMILL.git
 cd DirectDine-AiMILL
-cp .env.example .env
+cp backend/.env.example backend/.env
 ```
 
-> **Database choice:**
-> - **With Docker (Recommended for PostgreSQL):** run `docker compose up -d db` and set `DATABASE_URL=postgresql+psycopg2://directdine:directdine_dev_password@localhost:5432/directdine` in `.env`.
-> - **Without PostgreSQL/Docker:** leave the default `DATABASE_URL=sqlite:///./directdine.db` for immediate local development and testing. Both backends share the exact same SQLAlchemy models and Alembic migrations.
+> **PostgreSQL 19 setup (Required):**
+> 1. Install **PostgreSQL 19** (with pgAdmin 4) and ensure the `postgresql-x64-19` Windows service is running on port `5432`.
+> 2. Create a database named `directdine_db` in pgAdmin 4 (or via `psql -U postgres -p 5432 -c "CREATE DATABASE directdine_db;"`).
+> 3. Edit `backend/.env` locally (never commit it!) and set your credentials:
+>    ```env
+>    DATABASE_URL=postgresql+psycopg://postgres:YOUR_POSTGRES_PASSWORD@localhost:5432/directdine_db
+>    ```
+> 4. If you prefer Docker, run `docker compose up -d db` and match `DATABASE_URL` accordingly.
+>
+> There is **no silent SQLite fallback** in development or production — FastAPI and Alembic fail loudly if PostgreSQL cannot be reached.
 
 ### 2. Backend Setup
 
@@ -78,7 +85,9 @@ python -m venv .venv
 
 pip install -r requirements.txt
 alembic upgrade head
-python -m database.seed.seed   # Run from repo root OR set PYTHONPATH=..
+cd ..
+python -m database.seed.seed
+cd backend
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -133,8 +142,8 @@ npm test -- --run
 - [Development Log](docs/development-log.md)
 - [Changelog](CHANGELOG.md)
 
-## Known Limitations (Day 1)
+## Known Limitations
 
-- Local verification ran on SQLite fallback because PostgreSQL and Docker are not yet installed on this development machine; the schema and migrations are authored for PostgreSQL compatibility.
+- Automated backend unit tests (`pytest`) default to an isolated in-memory SQLite database (explicitly printed in the pytest header) so test teardown never drops tables in `directdine_db`. Set `TEST_DATABASE_URL` to run tests against a dedicated PostgreSQL test database.
 - Days 2–5 modules (Menu, Tables, Orders, Kitchen Display, POS Billing, Inventory, Direct Ordering, Finance, AI Assistant) are currently represented by navigation route shells awaiting implementation.
 - This is a student demonstration MVP, **not** a production-hardened deployment.
