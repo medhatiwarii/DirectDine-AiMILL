@@ -176,4 +176,5 @@ See the full step-by-step guide, free-tier usage limits, WebSocket (`wss://`) no
 - Automated backend unit tests (`pytest`) default to an isolated in-memory SQLite database (explicitly printed in the pytest header) so test teardown never drops tables in `directdine_db`. Set `TEST_DATABASE_URL` to run tests against a dedicated PostgreSQL test database.
 - Payments (Cash/UPI/Card in POS and Direct Ordering checkout) are **simulated locally** for student demonstration — no live payment gateway is integrated.
 - The AI quick-order assistant uses a deterministic menu-grounded parser with strict Pydantic schema validation (zero external LLM API keys needed, zero hallucinated dishes).
+- Visual browser screenshots (`docs/screenshots/`) at `390px`/`768px`/`1440px` and live post-deployment verification on Vercel/Render/Neon have not yet been captured/executed.
 - This is a student demonstration MVP, **not** a production-hardened deployment.
