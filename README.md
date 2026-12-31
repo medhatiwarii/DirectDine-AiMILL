@@ -2,9 +2,9 @@
 
 DirectDine is a full-stack restaurant operating system and direct ordering network built in six days as a modular monolith MVP based on the **AI Mill DirectDine PRD**.
 
-> **Status:** Day 5 (`v0.5.0-intelligence`) — All core P0 modules and the controlled AI ordering assistant are live, backed by **PostgreSQL 19 (27 tables)** and verified against all three PRD case studies.
+> **Status:** Day 6 (`v1.0.0-mvp`) — All P0 modules, the controlled AI ordering assistant, all three PRD case studies, and Vercel + Render + Neon deployment configs are complete and verified locally against **PostgreSQL 19 (27 tables)**.
 
-## Completed Features (Days 1–5)
+## Completed Features (Days 1–6)
 
 | Day | Milestone | Modules |
 | --- | --- | --- |
@@ -13,7 +13,7 @@ DirectDine is a full-stack restaurant operating system and direct ordering netwo
 | Day 3 | `v0.3.0-kitchen-pos` | Idempotent KOT generation, Real-time WebSocket KDS (no PII/billing leaked), POS with CGST/SGST, Discounts, Split Bills, Simulated Cash/UPI |
 | Day 4 | `v0.4.0-direct-ordering` | Recipe-based Inventory with auto-deduction & low/negative stock alerts, Public Direct Ordering Storefront (`/order/spice-route-kitchen`) entering the shared KDS |
 | Day 5 | `v0.5.0-intelligence` | CSV Settlement Reconciliation (`₹63.00` discrepancy & duplicate refund detection), Daily Reports (Sales, Channels, Popular Dishes, Payments, Inventory), Controlled Menu-Grounded AI Ordering Assistant |
-| Day 6 | *Planned* | Final end-to-end QA, responsive checks (`390px`/`768px`/`1440px`), deployment docs, and merge to `main` (`v1.0.0-mvp`) |
+| Day 6 | `v1.0.0-mvp` | Deployment-ready configuration for **Vercel (Frontend) + Render (Backend) + Neon (PostgreSQL)**, `postgres://` URL normalization, production `SECRET_KEY` guard, WebSocket `wss://` auto-reconnect, full PRD end-to-end verification |
 
 ## PRD Case-Study Validations (Automated & Passing)
 
@@ -152,8 +152,19 @@ npm test -- --run
 - `develop`: integration branch
 - `feature/*`: feature branches created from `develop` and merged via Pull Requests
 
+## Deployment (Vercel + Render + Neon PostgreSQL)
+
+DirectDine keeps the frontend and backend independently deployable:
+
+- **Database:** Hosted PostgreSQL (**Neon**) via `DATABASE_URL` secret env var (never committed).
+- **Backend:** **Render** Web Service configured in [render.yaml](render.yaml) (runs `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"`).
+- **Frontend:** **Vercel** SPA with deep-link rewrites in [frontend/vercel.json](frontend/vercel.json).
+
+See the full step-by-step guide, free-tier usage limits, WebSocket (`wss://`) notes, and post-deployment verification checklist in **[docs/deployment.md](docs/deployment.md)**.
+
 ## Documentation
 
+- [Deployment Guide](docs/deployment.md)
 - [Architecture](docs/architecture.md)
 - [Database Schema](docs/database-schema.md)
 - [API Documentation](docs/api-documentation.md)

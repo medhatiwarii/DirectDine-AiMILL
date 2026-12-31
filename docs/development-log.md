@@ -1,5 +1,15 @@
 # DirectDine — Development Log
 
+## Day 6 — 2026-12-30 — Deployment Readiness & Final Local QA (`v1.0.0-mvp`)
+- Added **Vercel (`frontend/vercel.json`) + Render (`render.yaml`, `backend/scripts/start.sh`) + Neon PostgreSQL** deployment configuration while keeping local PostgreSQL 19 untouched.
+- Added automatic `postgres://` / `postgresql://` → `postgresql+psycopg://` normalization, `pool_recycle=300`, CORS trailing-slash stripping, and strict `SECRET_KEY` validation when `APP_ENV=production`.
+- Added automatic 5-second WebSocket reconnection in `KitchenDisplayPage` for serverless/free-tier spin-down resilience.
+- Added `docs/deployment.md` with step-by-step instructions, free-tier usage limits, and post-deployment verification checklist.
+- Verified all 3 PRD case studies end-to-end against live **PostgreSQL 19 (`directdine_db`)** and cleaned up smoke records afterward.
+- Remaining step outside local environment: provisioning Neon/Render/Vercel accounts, deploying, seeding Neon, and running the live post-deploy verification checklist.
+
+---
+
 ## Day 5 — 2026-12-30 — Finance, Reports & Controlled AI (`v0.5.0-intelligence`)
 - **Finance Reconciliation (`feature/finance-reconciliation`, commit `ba083d7`):**
   - Migration `20261230_0008`: `settlements`, `settlement_lines`, `refunds`.
