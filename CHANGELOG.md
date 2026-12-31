@@ -2,9 +2,13 @@
 
 All notable changes to **DirectDine** are documented in this file.
 
-## [1.0.0-mvp] - Day 6 / Deployment Readiness (2026-12-30)
+## [1.0.0-mvp] - Day 6 / Final QA & Deployment Readiness (2026-12-30 / 2026-12-31)
 
 ### Added
+- **Day 6 QA & Polish (`feature/day6-qa-polish`):**
+  - Removed unused `frontend/src/pages/ModuleComingSoonPage.tsx` placeholder page.
+  - Added full-shift end-to-end backend regression test (`backend/tests/test_e2e_case_studies.py`) validating Table 7 (`₹1,743.00`), 3-way split (`₹33.34 + ₹33.33 + ₹33.33`), direct online order (`₹761.00`), shared sanitized KDS queue, inventory deduction across both channels, settlement CSV (`₹63.00` discrepancy + duplicate refund), and aggregated daily reports (`₹2,504.00` gross sales).
+  - Added frontend tests (`frontend/tests/DirectOrderAndFormatting.test.tsx`) covering INR formatting and AI Quick-Order confirmation flow on `DirectOrderPage`.
 - **Vercel + Render + Neon deployment readiness (`feature/deployment-readiness`):**
   - `render.yaml` Render Blueprint with Alembic migration startup and `/api/v1/health` health check.
   - `backend/scripts/start.sh` production start script (`alembic upgrade head && exec uvicorn ... --proxy-headers`).
