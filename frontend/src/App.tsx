@@ -9,6 +9,7 @@ import { RolesPage } from "./pages/RolesPage";
 import { AuditLogsPage } from "./pages/AuditLogsPage";
 import { MenuPage } from "./pages/MenuPage";
 import { TablesPage } from "./pages/TablesPage";
+import { OrdersPage } from "./pages/OrdersPage";
 import { ModuleComingSoonPage } from "./pages/ModuleComingSoonPage";
 
 export function App() {
@@ -79,16 +80,7 @@ export function App() {
               path="orders"
               element={
                 <ProtectedRoute requiredPermission="orders:read">
-                  <ModuleComingSoonPage
-                    title="Dine-in & Takeaway Orders"
-                    day="Day 2"
-                    description="Waiter order capture persisted to the database and connected directly to the kitchen queue."
-                    plannedItems={[
-                      "Create dine-in and takeaway orders",
-                      "Attach modifiers, quantities, and server-side totals",
-                      "Role-authorized item removal",
-                    ]}
-                  />
+                  <OrdersPage />
                 </ProtectedRoute>
               }
             />
