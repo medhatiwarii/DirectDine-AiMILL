@@ -1,6 +1,7 @@
 from app.core.database import Base
 from app.models.audit import AuditLog
 from app.models.auth import Permission, Role, User, role_permissions
+from app.models.kitchen import KOT, KitchenStation
 from app.models.menu import MenuCategory, MenuItem, MenuItemVersion, Modifier
 from app.models.order import Order, OrderItem
 from app.models.restaurant import Outlet, Restaurant
@@ -22,4 +23,6 @@ __all__ = [
     "DiningTable",
     "Order",
     "OrderItem",
+    "KitchenStation",
+    "KOT",
 ]
