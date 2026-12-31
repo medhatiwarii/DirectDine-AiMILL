@@ -2,9 +2,9 @@
 
 DirectDine is a full-stack restaurant operating system and direct ordering network built in six days as a modular monolith MVP based on the **AI Mill DirectDine PRD**.
 
-> **Status:** Day 4 (`v0.4.0-direct-ordering`) — Auth & RBAC, PostgreSQL 19, Menu Management, Floor Plan & Tables, Dine-in/Takeaway Orders, KOT & Real-Time WebSocket KDS, POS GST & Split Billing, Recipe-Based Inventory, and Public Direct Ordering are live.
+> **Status:** Day 5 (`v0.5.0-intelligence`) — All core P0 modules and the controlled AI ordering assistant are live, backed by **PostgreSQL 19 (27 tables)** and verified against all three PRD case studies.
 
-## Completed Features (Days 1–4)
+## Completed Features (Days 1–5)
 
 | Day | Milestone | Modules |
 | --- | --- | --- |
@@ -12,15 +12,15 @@ DirectDine is a full-stack restaurant operating system and direct ordering netwo
 | Day 2 | `v0.2.0-menu-orders` | Menu Categories/Items/Modifiers/GST/Versioning, Floor Plan & Tables (`T1`–`T10`), Dine-in & Takeaway Orders |
 | Day 3 | `v0.3.0-kitchen-pos` | Idempotent KOT generation, Real-time WebSocket KDS (no PII/billing leaked), POS with CGST/SGST, Discounts, Split Bills, Simulated Cash/UPI |
 | Day 4 | `v0.4.0-direct-ordering` | Recipe-based Inventory with auto-deduction & low/negative stock alerts, Public Direct Ordering Storefront (`/order/spice-route-kitchen`) entering the shared KDS |
-| Day 5 | *Planned* | CSV Settlement Reconciliation (`₹63.00` discrepancy & duplicate refund detection), Daily Reports, Controlled AI Ordering Assistant |
-| Day 6 | *Planned* | Full QA, responsive checks (`390px`/`768px`/`1440px`), deployment docs, and final merge to `main` |
+| Day 5 | `v0.5.0-intelligence` | CSV Settlement Reconciliation (`₹63.00` discrepancy & duplicate refund detection), Daily Reports (Sales, Channels, Popular Dishes, Payments, Inventory), Controlled Menu-Grounded AI Ordering Assistant |
+| Day 6 | *Planned* | Final end-to-end QA, responsive checks (`390px`/`768px`/`1440px`), deployment docs, and merge to `main` (`v1.0.0-mvp`) |
 
 ## PRD Case-Study Validations (Automated & Passing)
 
 - **Table 7 GST Bill:** `2× Paneer Butter Masala + 2× Butter Chicken + 2× Butter Naan + 1× Fresh Lime Soda` = `₹1,660.00` + `₹41.50 CGST` + `₹41.50 SGST` = **`₹1,743.00`**
 - **3-Way Split Rounding:** `₹100.00 ÷ 3` = **`₹33.34 + ₹33.33 + ₹33.33`**
 - **Direct Online Order:** `1× Paneer Butter Masala + 1× Hyderabadi Dum Biryani` = `₹660.00` + `₹33.00 GST` + `₹19.00 DirectDine Fixed Fee` + `₹49.00 Delivery Fee` = **`₹761.00`**
-- **Settlement Reconciliation (`₹63.00` discrepancy):** *Scheduled for Day 5*
+- **Settlement Reconciliation:** Detects **`₹63.00` short payout** (`DIR-1002`) and **duplicate refund** (`REF-9001` on `ORD-1003`) using [sample_settlement_prd.csv](database/seed/sample_settlement_prd.csv)
 
 ## Core Architecture
 
@@ -164,5 +164,5 @@ npm test -- --run
 
 - Automated backend unit tests (`pytest`) default to an isolated in-memory SQLite database (explicitly printed in the pytest header) so test teardown never drops tables in `directdine_db`. Set `TEST_DATABASE_URL` to run tests against a dedicated PostgreSQL test database.
 - Payments (Cash/UPI/Card in POS and Direct Ordering checkout) are **simulated locally** for student demonstration — no live payment gateway is integrated.
-- Day 5 modules (CSV Settlement Reconciliation, Daily Reports, and Controlled AI Ordering Assistant) are still pending implementation.
+- The AI quick-order assistant uses a deterministic menu-grounded parser with strict Pydantic schema validation (zero external LLM API keys needed, zero hallucinated dishes).
 - This is a student demonstration MVP, **not** a production-hardened deployment.

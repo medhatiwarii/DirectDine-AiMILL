@@ -2,6 +2,12 @@
 
 All notable changes to **DirectDine** are documented in this file.
 
+## [0.5.0-intelligence] - Day 5 (2026-12-30)
+
+### Added
+- **Finance Reconciliation & Reports (`feature/finance-reconciliation`):** `settlements`, `settlement_lines`, `refunds` tables (migration `20261230_0008`), CSV upload reconciliation detecting payout shortfalls (`₹63.00`) and duplicate refunds (`REF-9001`), exception dashboard, daily sales/channel/dish/payment/inventory reports, and `FinancePage` UI.
+- **Controlled AI Ordering Assistant (`feature/ai-ordering`):** `ai_order_logs` table (migration `20261230_0009`), menu-grounded natural language parser (`backend/app/ai/parser.py`) with strict Pydantic schema validation, explicit rejection of sold-out and unknown dishes, mandatory customer confirmation before placing orders, and Quick-Order AI widget on `DirectOrderPage`.
+
 ## [0.4.0-direct-ordering] - Day 4 (2026-12-29)
 
 ### Added

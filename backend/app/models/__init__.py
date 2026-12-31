@@ -1,4 +1,5 @@
 from app.core.database import Base
+from app.models.ai_log import AIOrderLog
 from app.models.audit import AuditLog
 from app.models.auth import Permission, Role, User, role_permissions
 from app.models.billing import Bill, BillItem, Payment
@@ -37,4 +38,5 @@ __all__ = [
     "Settlement",
     "SettlementLine",
     "Refund",
+    "AIOrderLog",
 ]
