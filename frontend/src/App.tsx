@@ -12,6 +12,7 @@ import { TablesPage } from "./pages/TablesPage";
 import { OrdersPage } from "./pages/OrdersPage";
 import { KitchenDisplayPage } from "./pages/KitchenDisplayPage";
 import { BillingPage } from "./pages/BillingPage";
+import { InventoryPage } from "./pages/InventoryPage";
 import { ModuleComingSoonPage } from "./pages/ModuleComingSoonPage";
 
 export function App() {
@@ -106,16 +107,7 @@ export function App() {
               path="inventory"
               element={
                 <ProtectedRoute requiredPermission="inventory:read">
-                  <ModuleComingSoonPage
-                    title="Recipe-Based Inventory"
-                    day="Day 4"
-                    description="Track ingredients, recipes, automatic order deductions, stock movements, and low-stock alerts."
-                    plannedItems={[
-                      "Ingredient stock records & units",
-                      "Menu item recipes & auto-deduction",
-                      "Negative stock detection & low-stock alerts",
-                    ]}
-                  />
+                  <InventoryPage />
                 </ProtectedRoute>
               }
             />

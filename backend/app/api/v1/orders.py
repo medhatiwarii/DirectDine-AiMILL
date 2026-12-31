@@ -18,6 +18,7 @@ from app.schemas.order import (
     OrderStatusUpdateRequest,
 )
 from app.services.audit import record_audit_event
+from app.services.inventory import deduct_inventory_for_order
 from app.services.kitchen import create_kot_for_order, serialize_kot
 from app.services.ws_manager import ws_manager
 
@@ -414,6 +415,7 @@ async def send_order_to_kitchen(
 
     order.status = "sent_to_kitchen"
     kot, created = create_kot_for_order(db, order)
+    stock_events = deduct_inventory_for_order(db, order, actor_user_id=current_user.id)
     record_audit_event(
         db,
         action="order.sent_to_kitchen",
@@ -427,6 +429,7 @@ async def send_order_to_kitchen(
             "kot_number": kot.kot_number,
             "kot_created": created,
             "item_count": len(active_items),
+            "inventory_deducted": len(stock_events),
         },
         ip_address=request.client.host if request.client else None,
     )
