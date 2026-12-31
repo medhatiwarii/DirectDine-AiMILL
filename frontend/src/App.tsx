@@ -11,6 +11,7 @@ import { MenuPage } from "./pages/MenuPage";
 import { TablesPage } from "./pages/TablesPage";
 import { OrdersPage } from "./pages/OrdersPage";
 import { KitchenDisplayPage } from "./pages/KitchenDisplayPage";
+import { BillingPage } from "./pages/BillingPage";
 import { ModuleComingSoonPage } from "./pages/ModuleComingSoonPage";
 
 export function App() {
@@ -97,16 +98,7 @@ export function App() {
               path="billing"
               element={
                 <ProtectedRoute requiredPermission="billing:read">
-                  <ModuleComingSoonPage
-                    title="POS, GST & Split Billing"
-                    day="Day 3"
-                    description="Cashier interface with CGST/SGST tax breakdown, authorized discounts, and split Cash/UPI payments."
-                    plannedItems={[
-                      "PRD Table 7 validation: ₹1,743.00 bill",
-                      "3-way split rounding: ₹33.34 + ₹33.33 + ₹33.33",
-                      "Simulated Cash & UPI payment recording",
-                    ]}
-                  />
+                  <BillingPage />
                 </ProtectedRoute>
               }
             />
