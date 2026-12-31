@@ -2,7 +2,25 @@
 
 DirectDine is a full-stack restaurant operating system and direct ordering network built in six days as a modular monolith MVP based on the **AI Mill DirectDine PRD**.
 
-> **Status:** Day 1 (`v0.1.0-foundation`) — Project foundation, database schema, authentication, server-side RBAC, audit logging, and reusable dashboard shell.
+> **Status:** Day 4 (`v0.4.0-direct-ordering`) — Auth & RBAC, PostgreSQL 19, Menu Management, Floor Plan & Tables, Dine-in/Takeaway Orders, KOT & Real-Time WebSocket KDS, POS GST & Split Billing, Recipe-Based Inventory, and Public Direct Ordering are live.
+
+## Completed Features (Days 1–4)
+
+| Day | Milestone | Modules |
+| --- | --- | --- |
+| Day 1 | `v0.1.0-foundation` | JWT Auth, 7 RBAC roles, 21 permissions, Audit Logs, Dashboard Shell, PostgreSQL 19 (`psycopg` v3) |
+| Day 2 | `v0.2.0-menu-orders` | Menu Categories/Items/Modifiers/GST/Versioning, Floor Plan & Tables (`T1`–`T10`), Dine-in & Takeaway Orders |
+| Day 3 | `v0.3.0-kitchen-pos` | Idempotent KOT generation, Real-time WebSocket KDS (no PII/billing leaked), POS with CGST/SGST, Discounts, Split Bills, Simulated Cash/UPI |
+| Day 4 | `v0.4.0-direct-ordering` | Recipe-based Inventory with auto-deduction & low/negative stock alerts, Public Direct Ordering Storefront (`/order/spice-route-kitchen`) entering the shared KDS |
+| Day 5 | *Planned* | CSV Settlement Reconciliation (`₹63.00` discrepancy & duplicate refund detection), Daily Reports, Controlled AI Ordering Assistant |
+| Day 6 | *Planned* | Full QA, responsive checks (`390px`/`768px`/`1440px`), deployment docs, and final merge to `main` |
+
+## PRD Case-Study Validations (Automated & Passing)
+
+- **Table 7 GST Bill:** `2× Paneer Butter Masala + 2× Butter Chicken + 2× Butter Naan + 1× Fresh Lime Soda` = `₹1,660.00` + `₹41.50 CGST` + `₹41.50 SGST` = **`₹1,743.00`**
+- **3-Way Split Rounding:** `₹100.00 ÷ 3` = **`₹33.34 + ₹33.33 + ₹33.33`**
+- **Direct Online Order:** `1× Paneer Butter Masala + 1× Hyderabadi Dum Biryani` = `₹660.00` + `₹33.00 GST` + `₹19.00 DirectDine Fixed Fee` + `₹49.00 Delivery Fee` = **`₹761.00`**
+- **Settlement Reconciliation (`₹63.00` discrepancy):** *Scheduled for Day 5*
 
 ## Core Architecture
 
@@ -20,7 +38,7 @@ DirectDine unifies two interconnected products on a single database, menu, kitch
 | Database | PostgreSQL 19 (required for development & production) via `psycopg` v3 driver |
 | Auth | JWT (`PyJWT`) + `bcrypt` password hashing + server-side RBAC |
 | Testing | Pytest + HTTPX (backend), Vitest + React Testing Library (frontend) |
-| Real-time | WebSockets (planned Day 3 for Kitchen Display System) |
+| Real-time | WebSockets (`WS /api/v1/ws/kitchen`) for live Kitchen Display System updates |
 
 ## Repository Structure
 
@@ -102,7 +120,7 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`.
+Open `http://localhost:5173` for Staff Login, or `http://localhost:5173/order/spice-route-kitchen` for the **Public Direct Ordering Storefront**.
 
 ## Demo Accounts (Seeded Locally)
 
@@ -145,5 +163,6 @@ npm test -- --run
 ## Known Limitations
 
 - Automated backend unit tests (`pytest`) default to an isolated in-memory SQLite database (explicitly printed in the pytest header) so test teardown never drops tables in `directdine_db`. Set `TEST_DATABASE_URL` to run tests against a dedicated PostgreSQL test database.
-- Days 2–5 modules (Menu, Tables, Orders, Kitchen Display, POS Billing, Inventory, Direct Ordering, Finance, AI Assistant) are currently represented by navigation route shells awaiting implementation.
+- Payments (Cash/UPI/Card in POS and Direct Ordering checkout) are **simulated locally** for student demonstration — no live payment gateway is integrated.
+- Day 5 modules (CSV Settlement Reconciliation, Daily Reports, and Controlled AI Ordering Assistant) are still pending implementation.
 - This is a student demonstration MVP, **not** a production-hardened deployment.

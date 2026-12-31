@@ -2,6 +2,18 @@
 
 All notable changes to **DirectDine** are documented in this file.
 
+## [0.4.0-direct-ordering] - Day 4 (2026-12-29)
+
+### Added
+- **Recipe-Based Inventory (`feature/inventory`):** `ingredients`, `recipes`, `stock_movements` tables (migration `20261229_0007`), idempotent auto-deduction when orders are confirmed, low-stock and negative-stock alerts, stock adjustment ledger, seed (11 ingredients, 24 recipe links), and `InventoryPage` UI.
+- **Direct Ordering Network (`feature/direct-ordering`):** Public unauthenticated restaurant storefront (`/order/spice-route-kitchen`), transparent fixed-fee model (`₹19.00` fixed platform fee + `₹49.00` delivery fee), authoritative server-side pricing, simulated online payment, shared KDS kitchen queue integration, live diner order status tracker, and PRD direct order total validation (`₹761.00`).
+
+## [0.3.0-kitchen-pos] - Day 3 (2026-12-29)
+
+### Added
+- **KOT & Kitchen Display System (`feature/kitchen-display`):** `kitchen_stations` and `kots` tables (migration `20261229_0005`), idempotent KOT generation, real-time WebSocket hub (`/api/v1/ws/kitchen`), strict kitchen PII/billing sanitization, and `KitchenDisplayPage` UI.
+- **POS & GST Billing (`feature/pos-billing`):** `bills`, `bill_items`, `payments` tables (migration `20261229_0006`), exact `Decimal` CGST/SGST calculation, authorized discounts, paisa-accurate split calculator (`₹100.00 / 3 = ₹33.34 + ₹33.33 + ₹33.33`), simulated Cash/UPI/Card payment recording, finalized-bill locking, PRD Table 7 validation (`₹1,743.00`), and `BillingPage` UI.
+
 ## [0.2.0-menu-orders] - Day 2 (2026-12-28)
 
 ### Added

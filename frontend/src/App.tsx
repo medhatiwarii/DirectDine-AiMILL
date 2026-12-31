@@ -13,6 +13,7 @@ import { OrdersPage } from "./pages/OrdersPage";
 import { KitchenDisplayPage } from "./pages/KitchenDisplayPage";
 import { BillingPage } from "./pages/BillingPage";
 import { InventoryPage } from "./pages/InventoryPage";
+import { DirectOrderPage } from "./pages/DirectOrderPage";
 import { ModuleComingSoonPage } from "./pages/ModuleComingSoonPage";
 
 export function App() {
@@ -21,6 +22,8 @@ export function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/order" element={<Navigate to="/order/spice-route-kitchen" replace />} />
+          <Route path="/order/:slug" element={<DirectOrderPage />} />
 
           <Route
             path="/"

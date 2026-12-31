@@ -197,6 +197,12 @@ export function LoginPage() {
                   </button>
                 ))}
               </div>
+              <a
+                href="/order/spice-route-kitchen"
+                className="mt-4 inline-flex text-xs font-semibold text-brand-600 hover:text-brand-700"
+              >
+                Open Public Direct Ordering Page →
+              </a>
             </div>
           </div>
         </div>
