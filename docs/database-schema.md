@@ -90,9 +90,12 @@ erDiagram
     }
 ```
 
-## Planned Entities (Days 2–5)
+## Implemented Entities (Days 1–5 — 27 PostgreSQL Tables)
 
-- **Day 2:** `menu_categories`, `menu_items`, `menu_item_versions`, `modifiers`, `dining_tables`, `orders`, `order_items`
-- **Day 3:** `kitchen_stations`, `kots`, `bills`, `bill_items`, `payments`
-- **Day 4:** `ingredients`, `recipes`, `stock_movements`
-- **Day 5:** `refunds`, `settlements`, `settlement_lines`, `ai_order_logs`
+Migration head: **`20261230_0009`**
+
+- **Day 1 (`20261227_0001`):** `restaurants`, `outlets`, `roles`, `permissions`, `role_permissions`, `users`, `audit_logs`
+- **Day 2 (`20261228_0002`–`0004`):** `menu_categories`, `menu_items`, `menu_item_versions`, `modifiers`, `dining_tables`, `orders`, `order_items`
+- **Day 3 (`20261229_0005`–`0006`):** `kitchen_stations`, `kots`, `bills`, `bill_items`, `payments`
+- **Day 4 (`20261229_0007`):** `ingredients`, `recipes`, `stock_movements`
+- **Day 5 (`20261230_0008`–`0009`):** `settlements`, `settlement_lines`, `refunds`, `ai_order_logs`

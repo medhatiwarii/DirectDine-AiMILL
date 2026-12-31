@@ -1,0 +1,134 @@
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { AuthProvider } from "./features/auth/AuthContext";
+import { ProtectedRoute } from "./components/ProtectedRoute";
+import { DashboardLayout } from "./layouts/DashboardLayout";
+import { LoginPage } from "./pages/LoginPage";
+import { DashboardPage } from "./pages/DashboardPage";
+import { StaffPage } from "./pages/StaffPage";
+import { RolesPage } from "./pages/RolesPage";
+import { AuditLogsPage } from "./pages/AuditLogsPage";
+import { MenuPage } from "./pages/MenuPage";
+import { TablesPage } from "./pages/TablesPage";
+import { OrdersPage } from "./pages/OrdersPage";
+import { KitchenDisplayPage } from "./pages/KitchenDisplayPage";
+import { BillingPage } from "./pages/BillingPage";
+import { InventoryPage } from "./pages/InventoryPage";
+import { DirectOrderPage } from "./pages/DirectOrderPage";
+import { FinancePage } from "./pages/FinancePage";
+
+export function App() {
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/order" element={<Navigate to="/order/spice-route-kitchen" replace />} />
+          <Route path="/order/:slug" element={<DirectOrderPage />} />
+
+          <Route
+            path="/"
+            element={
+              <ProtectedRoute>
+                <DashboardLayout />
+              </ProtectedRoute>
+            }
+          >
+            <Route index element={<Navigate to="/dashboard" replace />} />
+            <Route
+              path="dashboard"
+              element={
+                <ProtectedRoute requiredPermission="dashboard:read">
+                  <DashboardPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="staff"
+              element={
+                <ProtectedRoute requiredPermission="staff:read">
+                  <StaffPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="roles"
+              element={
+                <ProtectedRoute requiredPermission="roles:read">
+                  <RolesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="audit-logs"
+              element={
+                <ProtectedRoute requiredPermission="audit:read">
+                  <AuditLogsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="menu"
+              element={
+                <ProtectedRoute requiredPermission="menu:read">
+                  <MenuPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="tables"
+              element={
+                <ProtectedRoute requiredPermission="tables:read">
+                  <TablesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="orders"
+              element={
+                <ProtectedRoute requiredPermission="orders:read">
+                  <OrdersPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="kitchen"
+              element={
+                <ProtectedRoute requiredPermission="kitchen:read">
+                  <KitchenDisplayPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="billing"
+              element={
+                <ProtectedRoute requiredPermission="billing:read">
+                  <BillingPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="inventory"
+              element={
+                <ProtectedRoute requiredPermission="inventory:read">
+                  <InventoryPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="finance"
+              element={
+                <ProtectedRoute requiredPermission="finance:read">
+                  <FinancePage />
+                </ProtectedRoute>
+              }
+            />
+          </Route>
+
+          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}
+
+export default App;

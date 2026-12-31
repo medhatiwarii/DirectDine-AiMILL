@@ -7,12 +7,26 @@ DirectDine uses a **Modular Monolith** rather than microservices. This keeps dep
 ```mermaid
 flowchart LR
     UI["React + TS + Vite Frontend"] -->|REST JSON / JWT| API["FastAPI API Gateway (/api/v1)"]
-    UI -.->|WebSockets (Day 3)| WS["KDS Real-time Hub"]
+    PUB["Public Direct Storefront (/order/:slug)"] -->|Public REST JSON| API
+    UI <-->|WebSockets (/ws/kitchen)| WS["KDS Real-Time Hub"]
     API --> AUTH["Core: Auth & RBAC"]
-    API --> SVC["Domain Services"]
-    SVC --> DB[("PostgreSQL 16 / SQLite Dev")]
+    API --> SVC["Domain Services (Menu, Orders, KOT, Billing, Inventory, Direct)"]
+    SVC --> DB[("PostgreSQL 19 (directdine_db)")]
     SVC --> AUDIT["AuditLog Service"]
 ```
+
+## Backend Modules (Days 1–4)
+
+- **Auth & RBAC (`auth.py`, `users.py`, `roles.py`, `audit.py`)** — JWT auth, 7 roles, 21 permission scopes, audit history.
+- **Menu (`menu.py`)** — Categories, items, modifiers, GST, sold-out flags, price history versioning.
+- **Tables (`tables.py`)** — Floor plan, sections, occupancy, open-table workflow, embedded active order summary.
+- **Orders (`orders.py`)** — Dine-in & takeaway orders with authoritative server-side pricing and snapshots.
+- **Kitchen Display (`kitchen.py`, `services/kitchen.py`, `services/ws_manager.py`)** — Idempotent KOT generation, sanitized kitchen view (zero PII/billing leaked), real-time WebSocket broadcasts.
+- **POS & GST Billing (`billing.py`, `services/billing.py`)** — Exact `Decimal` CGST/SGST calculation, authorized discounts, paisa-accurate split calculator, simulated Cash/UPI/Card payments, locked finalized bills.
+- **Inventory (`inventory.py`, `services/inventory.py`)** — Ingredients, recipes, idempotent auto-deduction on order confirmation, low/negative stock alerts, stock movement ledger.
+- **Direct Ordering (`direct.py`)** — Unauthenticated public storefront, transparent fixed-fee model (`₹19` flat fee), simulated checkout entering the shared KDS queue and deducting inventory.
+- **Finance & Reports (`finance.py`, `services/finance.py`)** — CSV settlement reconciliation, short/over payout & duplicate refund detection, exception dashboard, and sales/channel/dish/payment/inventory reporting.
+- **AI Ordering Assistant (`ai.py`, `ai/parser.py`)** — Deterministic menu-grounded parser with strict Pydantic schema validation, explicit sold-out/unknown rejection, mandatory confirmation, and audit trail (`ai_order_logs`).
 
 ## Backend Layering
 
@@ -36,4 +50,4 @@ flowchart LR
 - `src/features/auth/AuthContext.tsx`: Hydrates the current user from `/api/v1/auth/me` on app boot.
 - `src/components/ProtectedRoute.tsx`: Guards routes requiring authentication or specific permissions.
 - `src/layouts/DashboardLayout.tsx`: Reusable responsive SaaS shell with collapsible mobile drawer, role-aware sidebar, and outlet header.
-- `src/pages/*`: Distinct pages for Overview, Staff Management, Roles & Permissions, Audit Logs, Login, and upcoming module placeholders.
+- `src/pages/*`: Distinct pages for Overview, Staff Management, Roles & Permissions, Audit Logs, Menu, Floor Plan, Orders, Kitchen Display, POS & Billing, Inventory, Public Direct Ordering Storefront, and Login.
